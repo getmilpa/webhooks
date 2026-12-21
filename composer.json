@@ -1,0 +1,75 @@
+{
+    "name": "milpa/webhooks",
+    "description": "PSR-15 verification of signed webhook bodies with a clock window, key rotation and atomic replay detection.",
+    "keywords": [
+        "milpa",
+        "psr-15",
+        "webhooks",
+        "hmac",
+        "sqlite"
+    ],
+    "type": "milpa-capability",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/getmilpa/webhooks",
+    "authors": [
+        {
+            "name": "Rodrigo Vicente - TeamX Agency",
+            "homepage": "https://x.com/rodrigoteamx"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "psr/clock": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^2.0",
+        "psr/http-server-handler": "^1.0",
+        "psr/http-server-middleware": "^1.0"
+    },
+    "suggest": {
+        "ext-pdo_sqlite": "Required for SqliteReplayStore across processes on one host."
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "milpa/core": ">=0.15 <1.0",
+        "milpa/phpstan-rules": "^0.2.1",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpdoc-parser": "^2.3",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Milpa\\Webhooks\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Milpa\\Webhooks\\Tests\\": "tests/",
+            "Milpa\\Docs\\": "vendor/milpa/core/tools/gen-docs/"
+        }
+    },
+    "extra": {
+        "milpa": {
+            "capability": {
+                "id": "webhooks",
+                "title": "Verify signed webhook deliveries before the handler runs",
+                "unlocks": [
+                    "Milpa\\Webhooks\\WebhookMiddleware",
+                    "Milpa\\Webhooks\\WebhookConfig",
+                    "Milpa\\Webhooks\\WebhookVerifier",
+                    "Milpa\\Webhooks\\WebhookDelivery",
+                    "Milpa\\Webhooks\\ReplayStoreInterface",
+                    "Milpa\\Webhooks\\InMemoryReplayStore",
+                    "Milpa\\Webhooks\\SqliteReplayStore"
+                ],
+                "provides": [
+                    "http.webhooks"
+                ],
+                "briefing": "Autoloaded library milpa/webhooks (omit from plugin requires). In Milpa\\Webhooks, mount new WebhookMiddleware(new WebhookConfig(paths: [$path], secrets: [$active, $previous]), new SqliteReplayStore($absoluteFile), $responses) before parsing. Pass a PSR-17 response factory. POST needs X-Webhook-Timestamp, X-Webhook-Id and X-Webhook-Signature v1=hex HMAC-SHA256 of v1, timestamp, ID and raw body joined by LF. Use separate keys per endpoint, each >=16 bytes. Read WebhookDelivery from webhook.delivery. Reject 400 malformed, 413 large, 401 invalid or stale, 409 duplicate, 503 unavailable. InMemoryReplayStore is process-local.",
+                "contracts": {
+                    "http.webhooks": "Milpa\\Webhooks\\WebhookMiddleware"
+                }
+            }
+        }
+    }
+}
